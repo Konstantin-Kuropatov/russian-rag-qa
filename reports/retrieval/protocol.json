@@ -1,0 +1,51 @@
+{
+  "key_metric_proposed": "recall_at_5",
+  "validation_questions": 5008,
+  "train_questions": 40347,
+  "corpus_documents": 13487,
+  "validation_groups": 906,
+  "candidate_count": 50,
+  "seed_values": [
+    42,
+    123,
+    2026
+  ],
+  "fractions": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "epochs": 8,
+  "batch_size": 256,
+  "learning_rate": 0.003,
+  "augment_seed": 5601,
+  "augment_probability": 0.5,
+  "torch_threads": 4,
+  "model_parameters": {
+    "linear": 7,
+    "mlp": 801
+  },
+  "features": [
+    "word_cosine",
+    "char_cosine",
+    "log_bm25",
+    "word_coverage",
+    "idf_coverage",
+    "log_document_words",
+    "log_query_words"
+  ],
+  "input_sha256": {
+    "corpus_canonical.parquet": "285a7405ab4777d5585c869acdcc4c5fd4aa204684224bbf95d6af39aecd08df",
+    "qa_features.parquet": "29272d8c94ea56bff2930f7350fff1a0c9b73248b46ada124d7def7d80c84c68",
+    "qrels_canonical.parquet": "f4155325f47ce046774667d34dce1c7c6c440fea9faeb1f78ddd14ee616954ac"
+  },
+  "versions": {
+    "python": "3.12.12",
+    "torch": "2.9.1+cpu",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1"
+  }
+}
