@@ -28,12 +28,23 @@ dependencies = [
 
 [project.optional-dependencies]
 lab = ["jupyterlab>=4,<5"]
+retrieval = ["torch==2.9.1"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.12,<1"]
 
 [project.scripts]
 rag-eda = "rag_qa_eda.cli:main"
+rag-retrieval = "rag_qa_eda.retrieval_experiment:main"
+rag-lexical = "rag_qa_eda.retrieval_lexical:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/rag_qa_eda"]

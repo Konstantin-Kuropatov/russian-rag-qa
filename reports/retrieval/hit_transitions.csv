@@ -1,0 +1,5 @@
+tfidf_hit,mlp_hit,n
+True,True,4304
+False,False,344
+False,True,326
+True,False,34

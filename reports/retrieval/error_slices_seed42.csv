@@ -1,0 +1,20 @@
+category,slice,questions,candidate_misses,ranking_misses,tfidf_hits,mlp_hits,rescued_by_mlp,lost_by_mlp
+overlap,0–25%,411,216,38,81,157,89,13
+overlap,>25–50%,872,39,70,634,763,148,19
+overlap,>50–75%,1184,2,7,1107,1175,70,2
+overlap,>75–100%,2541,3,3,2516,2535,19,0
+question_type,где,174,6,8,156,160,7,3
+question_type,другое,416,26,6,365,384,21,2
+question_type,зачем,3,0,0,2,3,1,0
+question_type,как,370,18,11,308,341,36,3
+question_type,какой,1893,104,47,1614,1742,143,15
+question_type,когда,207,8,9,192,190,3,5
+question_type,кто,431,23,7,377,401,25,1
+question_type,куда,54,4,1,45,49,4,0
+question_type,ли / да-нет,50,2,0,43,48,5,0
+question_type,откуда,5,1,0,4,4,0,0
+question_type,почему,31,1,0,28,30,2,0
+question_type,сколько,206,5,1,187,200,13,0
+question_type,что,1168,62,28,1017,1078,66,5
+context_reference_flag,False,4835,254,113,4181,4468,320,33
+context_reference_flag,True,173,6,5,157,162,6,1
