@@ -36,6 +36,8 @@ def execute_notebook() -> None:
         record_timing=False,
     )
     client.km = KernelManager(kernel_name="python3")
+    if client.km.kernel_spec is None:
+        raise RuntimeError("Python 3 kernel not found")
     client.km.kernel_spec.argv = [
         sys.executable,
         "-m",

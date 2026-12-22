@@ -99,14 +99,18 @@ def target_slots(prepared, labels):
 
 
 @torch.inference_mode()
-def predict(model, mean, scale, prepared, labels):
-    features = torch.from_numpy(prepared["features"])
+def rank_candidates(model, mean, scale, candidates, features):
+    features = torch.from_numpy(features)
     scores = torch.cat(
         [model((chunk - mean) / scale).squeeze(-1) for chunk in features.split(512)]
     ).numpy()
     # Equal scores preserve the existing order of the TF-IDF shortlist.
     order = np.argsort(-scores, axis=1, kind="stable")
-    ranked = np.take_along_axis(prepared["candidates"], order, axis=1)
+    return np.take_along_axis(candidates, order, axis=1)
+
+
+def predict(model, mean, scale, prepared, labels):
+    ranked = rank_candidates(model, mean, scale, prepared["candidates"], prepared["features"])
     matching = ranked == labels[:, None]
     return np.where(matching.any(axis=1), matching.argmax(axis=1) + 1, 0), ranked
 

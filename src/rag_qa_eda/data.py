@@ -12,6 +12,20 @@ LOGGER = logging.getLogger(__name__)
 SPLITS = ("train", "validation", "test")
 
 
+def load_corpus() -> pd.DataFrame:
+    return pd.read_json(RAW / "retrieval/corpus.jsonl", lines=True).rename(
+        columns={"_id": "corpus_id", "text": "context"}
+    )
+
+
+def canonicalize(corpus: pd.DataFrame) -> pd.DataFrame:
+    corpus = corpus.copy()
+    corpus["context_normalized_hash"] = corpus.context.map(lambda s: text_hash(normalize(s)))
+    corpus["context_hash"] = corpus.context.map(text_hash)
+    corpus["canonical_id"] = corpus.groupby("context_normalized_hash").corpus_id.transform("min")
+    return corpus
+
+
 def load_sources() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     qa_parts = []
     for split in SPLITS:
@@ -21,9 +35,7 @@ def load_sources() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFra
         frame["row_key"] = split + ":" + frame["source_row"].astype(str)
         qa_parts.append(frame)
     qa = pd.concat(qa_parts, ignore_index=True)
-    corpus = pd.read_json(RAW / "retrieval/corpus.jsonl", lines=True).rename(
-        columns={"_id": "corpus_id", "text": "context"}
-    )
+    corpus = load_corpus()
     queries = pd.read_json(RAW / "retrieval/queries.jsonl", lines=True).rename(
         columns={"_id": "query_id", "text": "question"}
     )
@@ -97,10 +109,7 @@ def join_retrieval(
     )
     if merged.query_id.isna().any() or len(merged) != len(expanded):
         raise ValueError("QA and retrieval contents are not in one-to-one correspondence")
-    corpus = corpus.copy()
-    corpus["context_normalized_hash"] = corpus.context.map(lambda s: text_hash(normalize(s)))
-    corpus["context_hash"] = corpus.context.map(text_hash)
-    corpus["canonical_id"] = corpus.groupby("context_normalized_hash").corpus_id.transform("min")
+    corpus = canonicalize(corpus)
     merged = merged.merge(
         corpus[["corpus_id", "canonical_id"]], on="corpus_id", validate="many_to_one"
     )

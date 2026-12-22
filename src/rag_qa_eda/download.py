@@ -29,7 +29,7 @@ def download_all() -> dict:
     previous_versions = {
         row["path"]: (row["repo_id"], row["revision"]) for row in previous["files"]
     }
-    manifest = {"files": []}
+    manifest: dict[str, list[dict[str, str | int]]] = {"files": []}
     for source in spec["sources"]:
         for filename in source["files"]:
             destination = RAW / source["name"] / filename

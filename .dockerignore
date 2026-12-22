@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!src/
+!models/mlp_seed42.pt
+!migrations/
+**/__pycache__/

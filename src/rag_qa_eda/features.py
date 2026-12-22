@@ -2,10 +2,12 @@
 
 import logging
 import re
+from typing import TypedDict
 
 import numpy as np
 import pandas as pd
 from razdel import sentenize
+from razdel.substring import Substring
 from tokenizers import Tokenizer
 
 from .paths import RAW
@@ -20,6 +22,17 @@ from .text import (
 )
 
 LOGGER = logging.getLogger(__name__)
+
+
+class ContextFeatures(TypedDict):
+    shape: dict[str, float]
+    sentences: list[Substring]
+    words: set[str]
+    offsets_start: np.ndarray
+    offsets_end: np.ndarray
+    e5_tokens: int
+    content_tokens: int
+    retained_chars: dict[int, int]
 
 
 def text_shape(text: str) -> dict:
@@ -40,7 +53,7 @@ def add_features(qa: pd.DataFrame, corpus: pd.DataFrame) -> tuple[pd.DataFrame, 
     tokenizer.no_truncation()
     tokenizer.no_padding()
     canonical = corpus.drop_duplicates("context_hash").sort_values("corpus_id")
-    context_cache = {}
+    context_cache: dict[str, ContextFeatures] = {}
     prefix = "passage: "
     LOGGER.info("Computing context and tokenizer features for %s unique passages", len(canonical))
     rows = list(canonical[["context_hash", "context"]].itertuples(index=False, name=None))
