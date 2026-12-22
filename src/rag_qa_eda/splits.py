@@ -38,7 +38,7 @@ def near_duplicate_candidates(corpus: pd.DataFrame) -> pd.DataFrame:
     )
     matrix = vectorizer.fit_transform(canonical.context)
     ids = canonical.canonical_id.to_numpy()
-    pairs = {}
+    pairs: dict[tuple[int, ...], float] = {}
     for start in range(0, len(canonical), 128):
         scores = (matrix[start : start + 128] @ matrix.T).tocsr()
         for local in range(scores.shape[0]):

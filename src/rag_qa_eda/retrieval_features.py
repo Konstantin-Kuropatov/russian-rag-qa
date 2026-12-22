@@ -73,34 +73,30 @@ class LexicalIndex:
         counts.data = bm25_idf[counts.indices] * (2.2 * counts.data) / (counts.data + norm)
         self.bm25 = counts.T.tocsr()
 
-    def candidates(self, texts, gold, *, training=False, batch_size=96):
+    def candidates(self, texts, gold=None, *, training=False, batch_size=96):
         """Generate exact TF-IDF candidates; allow gold injection only at training time."""
+        if training and gold is None:
+            raise ValueError("Training requires reference passages")
         n = len(texts)
         k = self.candidate_count
         doc_ids = np.empty((n, k), dtype=np.int32)
         feats = np.empty((n, k, len(FEATURES)), dtype=np.float32)
-        ranks = np.empty(n, dtype=np.int32)
+        ranks = np.empty(n, dtype=np.int32) if gold is not None else None
         for start in range(0, n, batch_size):
             end = min(n, start + batch_size)
             batch = texts[start:end]
             rows = np.arange(end - start)
-            expected = gold[start:end]
             counts = self.counter.transform(batch)
             word_scores = (self.tfidf.transform(counts) @ self.word_documents).toarray()
-            gold_scores = word_scores[rows, expected][:, None]
-            ranks[start:end] = (
-                1
-                + (word_scores > gold_scores).sum(axis=1)
-                + (
-                    (word_scores == gold_scores)
-                    & (np.arange(word_scores.shape[1]) < expected[:, None])
-                ).sum(axis=1)
-            )
             # The corpus is sorted by canonical_id, which resolves ties deterministically.
-            candidates = np.argsort(-word_scores, axis=1, kind="stable")[:, :k].copy()
-            if training:
-                missing = ranks[start:end] > k
-                candidates[missing, -1] = expected[missing]
+            order = np.argsort(-word_scores, axis=1, kind="stable")
+            candidates = order[:, :k].copy()
+            if gold is not None:
+                expected = gold[start:end]
+                ranks[start:end] = (order == expected[:, None]).argmax(axis=1) + 1
+                if training:
+                    missing = ranks[start:end] > k
+                    candidates[missing, -1] = expected[missing]
             doc_ids[start:end] = candidates
 
             char_queries = self.char.transform(batch).tocsr()
